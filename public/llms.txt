@@ -5,6 +5,7 @@
 ## 博客
 - [ADIS系统的设计](https://your-username.github.io/blog/adis-product): ADIS系统的设计
 - [基于Claude Code学Agent](https://your-username.github.io/blog/agent-engineering-claude-code): 基于Claude Code学Agent
+- [Agent 工程实践：Agent Loop 如何可靠运行？](https://your-username.github.io/blog/agent-engineering-loop): Agent 工程实践：Agent Loop 如何可靠运行？
 - [构建长任务Agent（一）：SSE没你想得那么简单](https://your-username.github.io/blog/agent-engineering-sse): 构建长任务Agent（一）：SSE没你想得那么简单
 - [Agent 工程实践：Tool Calling 不只是调用几个函数](https://your-username.github.io/blog/agent-engineering-tool-calling): Agent 工程实践：Tool Calling 不只是调用几个函数
 - [深入了解Claude Skills：AI技能扩展的新方式](https://your-username.github.io/blog/claude-skills): 深入了解Claude Skills：AI技能扩展的新方式
