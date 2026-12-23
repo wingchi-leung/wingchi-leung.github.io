@@ -17,8 +17,16 @@ interface BlogPostProps {
 
 const blogsDirectory = path.join(process.cwd(), 'content/blogs');
 
+function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 async function getBlogMeta(slug: string): Promise<{ title: string; description?: string } | null> {
-  const filePath = path.join(blogsDirectory, `${slug}.md`);
+  const filePath = path.join(blogsDirectory, `${decodeSlug(slug)}.md`);
   try {
     const fileContents = await fs.readFile(filePath, 'utf8');
     const { data } = matter(fileContents);
@@ -102,7 +110,8 @@ marked.use({
 });
 
 async function getBlogPost(slug: string): Promise<{ title: string; date: string; tags: string[]; html: string; toc: TocItem[] } | null> {
-  const filePath = path.join(blogsDirectory, `${slug}.md`);
+  const decodedSlug = decodeSlug(slug);
+  const filePath = path.join(blogsDirectory, `${decodedSlug}.md`);
   try {
     const fileContents = await fs.readFile(filePath, 'utf8');
     const { data, content } = matter(fileContents);
@@ -126,7 +135,7 @@ async function getBlogPost(slug: string): Promise<{ title: string; date: string;
       toc,
     };
   } catch (error) {
-    console.error(`Error reading or parsing blog post ${slug}:`, error);
+    console.error(`Error reading or parsing blog post ${decodedSlug}:`, error);
     return null;
   }
 }
