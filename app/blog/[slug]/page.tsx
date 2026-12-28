@@ -16,6 +16,8 @@ interface BlogPostProps {
 }
 
 const blogsDirectory = path.join(process.cwd(), 'content/blogs');
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || 'https://wingchi-leung.github.io';
+const siteName = '·�߹㲥';
 
 function decodeSlug(slug: string): string {
   try {
@@ -25,14 +27,38 @@ function decodeSlug(slug: string): string {
   }
 }
 
-async function getBlogMeta(slug: string): Promise<{ title: string; description?: string } | null> {
+function markdownToPlainText(markdown: string): string {
+  return markdown
+    .replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, '$1')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/`{1,3}([^`]+)`{1,3}/g, '$1')
+    .replace(/[*_~>#-]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getFirstParagraphDescription(content: string): string {
+  const paragraph = content
+    .split(/\r?\n\s*\r?\n/)
+    .map((block) => block.trim())
+    .find((block) => block && !block.startsWith('#') && !block.startsWith('```') && !block.startsWith('>'));
+
+  return markdownToPlainText(paragraph || '').slice(0, 120);
+}
+
+function getPostUrl(slug: string): string {
+  return new URL(`/blog/${encodeURIComponent(decodeSlug(slug))}/`, `${siteUrl.replace(/\/$/, '')}/`).toString();
+}
+
+async function getBlogMeta(slug: string): Promise<{ title: string; description: string } | null> {
   const filePath = path.join(blogsDirectory, `${decodeSlug(slug)}.md`);
   try {
     const fileContents = await fs.readFile(filePath, 'utf8');
-    const { data } = matter(fileContents);
+    const { data, content } = matter(fileContents);
     return {
       title: data.title || 'No Title',
-      description: data.description,
+      description: getFirstParagraphDescription(content),
     };
   } catch {
     return null;
@@ -41,7 +67,7 @@ async function getBlogMeta(slug: string): Promise<{ title: string; description?:
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
-// 将 Obsidian 语法 ![[文件名.png]] 转为标准 Markdown 图片，图床目录 /blog_asset
+// �� Obsidian �﷨ ![[�ļ���.png]] תΪ��׼ Markdown ͼƬ��ͼ��Ŀ¼ /blog_asset
 function normalizeMarkdownImages(content: string): string {
   return content.replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, filename) => {
     const name = filename.trim();
@@ -53,13 +79,13 @@ function normalizeMarkdownImages(content: string): string {
   });
 }
 
-// 为文章 HTML 中的 /blog_asset/ 路径加上 basePath（部署在 GitHub Pages 子路径时用）
+// Ϊ���� HTML �е� /blog_asset/ ·������ basePath�������� GitHub Pages ��·��ʱ�ã�
 function rewriteAssetPaths(html: string): string {
   if (!basePath) return html;
   return html.replace(/(\s)(src|href)="\/blog_asset\//g, `$1$2="${basePath}/blog_asset/`);
 }
 
-// 生成标题锚点 id（与 marked 渲染时一致）
+// ���ɱ���ê�� id���� marked ��Ⱦʱһ�£�
 function slugify(text: string): string {
   const s = text
     .replace(/<[^>]+>/g, '')
@@ -73,7 +99,7 @@ function slugify(text: string): string {
 
 export type TocItem = { level: number; text: string; id: string };
 
-// 从 Markdown 原文提取目录（仅 h2、h3）
+// �� Markdown ԭ����ȡĿ¼���� h2��h3��
 function extractToc(content: string): TocItem[] {
   const lines = content.split('\n');
   const toc: TocItem[] = [];
@@ -118,7 +144,7 @@ async function getBlogPost(slug: string): Promise<{ title: string; date: string;
     const toc = extractToc(content);
     const normalizedContent = normalizeMarkdownImages(content);
     let html = await marked.parse(normalizedContent);
-    // 按 TOC 顺序为正文中的 h2/h3 注入 id，与目录项一致
+    // �� TOC ˳��Ϊ�����е� h2/h3 ע�� id����Ŀ¼��һ��
     let idx = 0;
     html = html.replace(/<h([23])>([^<]*)<\/h\1>/g, (_match, _level, innerText) => {
       const item = toc[idx];
@@ -142,13 +168,23 @@ async function getBlogPost(slug: string): Promise<{ title: string; date: string;
 
 export async function generateMetadata({ params }: BlogPostProps): Promise<Metadata> {
   const meta = await getBlogMeta(params.slug);
-  if (!meta) return { title: '文章未找到' };
+  if (!meta) return { title: '����δ�ҵ�' };
+  const url = getPostUrl(params.slug);
   return {
     title: meta.title,
-    ...(meta.description && {
+    description: meta.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${meta.title} | ${siteName}`,
       description: meta.description,
-      openGraph: { title: meta.title, description: meta.description },
-    }),
+      url,
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${meta.title} | ${siteName}`,
+      description: meta.description,
+    },
   };
 }
 
@@ -165,7 +201,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
   const post = await getBlogPost(slug);
 
   if (!post) {
-    return <div className="page-shell empty-state">文章未找到。</div>;
+    return <div className="page-shell empty-state">����δ�ҵ���</div>;
   }
 
   return (
@@ -175,8 +211,8 @@ export default async function BlogPost({ params }: BlogPostProps) {
 
         <article className="article-main">
           <header className="article-header">
-            <Link href="/" className="text-link" aria-label="返回文章列表">
-              ← 返回文章列表
+            <Link href="/" className="text-link" aria-label="���������б�">
+              �� ���������б�
             </Link>
             <h1>{post.title}</h1>
             <div className="article-meta">
@@ -190,7 +226,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
               </time>
             )}
             {post.tags && post.tags.length > 0 && (
-              <div className="article-tags" aria-label="文章标签">
+              <div className="article-tags" aria-label="���±�ǩ">
                 {post.tags.map((tag) => (
                   <Link
                     key={tag}
@@ -219,3 +255,4 @@ export default async function BlogPost({ params }: BlogPostProps) {
     </div>
   );
 }
+

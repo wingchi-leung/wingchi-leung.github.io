@@ -15,25 +15,25 @@ const taglineFont = localFont({
   variable: '--font-tagline-loaded',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || 'https://your-username.github.io';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || 'https://wingchi-leung.github.io';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Blog | 路边广播', template: '%s | 路边广播' },
-  description: '路边广播 - 个人博客，记录与分享',
+  title: { default: '·�߹㲥 | AI Agent����ģ����ǰ�˹��̱ʼ�', template: '%s | ·�߹㲥' },
+  description: '��¼ Transformer��Agent ���̡�Claude Code��MCP �� Next.js ��ʵս�ʼǣ��� 22 ƪ����ͼ������롣',
   openGraph: {
-    title: 'Blog | 路边广播',
-    description: '路边广播 - 个人博客，记录与分享',
-    url: siteUrl,
-    siteName: '路边广播',
+    title: '·�߹㲥 | AI Agent����ģ����ǰ�˹��̱ʼ�',
+    description: '��¼ Transformer��Agent ���̡�Claude Code��MCP �� Next.js ��ʵս�ʼǣ��� 22 ƪ����ͼ������롣',
+    url: `${siteUrl.replace(/\/$/, '')}/`,
+    siteName: '·�߹㲥',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blog | 路边广播',
-    description: '路边广播 - 个人博客，记录与分享',
+    title: '·�߹㲥 | AI Agent����ģ����ǰ�˹��̱ʼ�',
+    description: '��¼ Transformer��Agent ���̡�Claude Code��MCP �� Next.js ��ʵս�ʼǣ��� 22 ƪ����ͼ������롣',
   },
-  alternates: { canonical: siteUrl },
+  alternates: { canonical: `${siteUrl.replace(/\/$/, '')}/` },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/favicon.png" type="image/png" />
       </head>
       <body>
-        <a className="skip-link" href="#main-content">跳到正文</a>
+        <a className="skip-link" href="#main-content">��������</a>
         <Navigation />
         <main id="main-content" className="site-main">
           {children}
@@ -52,3 +52,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+

@@ -1,15 +1,15 @@
 /**
- * 构建时生成静态 SEO 文件，不依赖运行时执行代码。
- * 输出：public/sitemap.xml, public/robots.txt, public/llms.txt
- * 新增文章后重新 npm run build 会自动更新；GitHub Actions 会设置 NEXT_PUBLIC_SITE_URL；本地/Netlify 可手动设置以替换占位 URL。
+ * ����ʱ���ɾ�̬ SEO �ļ�������������ʱִ�д��롣
+ * �����public/sitemap.xml, public/robots.txt, public/llms.txt
+ * �������º����� npm run build ���Զ����£�GitHub Actions ������ NEXT_PUBLIC_SITE_URL������/Netlify ���ֶ��������滻ռλ URL��
  */
 const fs = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || 'https://your-username.github.io';
-const siteName = '路边广播';
-const siteDescription = '个人博客，记录与分享';
+const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || 'https://wingchi-leung.github.io').replace(/\/$/, '');
+const siteName = '·�߹㲥';
+const siteDescription = '��¼ Transformer��Agent ���̡�Claude Code��MCP �� Next.js ��ʵս�ʼǣ��� 22 ƪ����ͼ������롣';
 
 const contentDir = path.join(process.cwd(), 'content', 'blogs');
 const publicDir = path.join(process.cwd(), 'public');
@@ -23,22 +23,22 @@ function getPosts() {
     const { data } = matter(raw);
     return {
       slug: filename.replace(/\.md$/, ''),
-      title: data.title || '文章',
+      title: data.title || '����',
       date: data.date || new Date().toISOString(),
     };
   });
 }
 
-// 确保 public 存在
+// ȷ�� public ����
 if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir, { recursive: true });
 
 const posts = getPosts();
 
 // ----- sitemap.xml -----
 const sitemapUrls = [
-  { url: baseUrl, lastmod: new Date().toISOString().slice(0, 10), priority: '1.0', changefreq: 'weekly' },
+  { url: `${baseUrl}/`, lastmod: new Date().toISOString().slice(0, 10), priority: '1.0', changefreq: 'weekly' },
   ...posts.map((p) => ({
-    url: `${baseUrl}/blog/${p.slug}`,
+    url: `${baseUrl}/blog/${encodeURIComponent(p.slug)}/`,
     lastmod: (p.date && new Date(p.date).toISOString().slice(0, 10)) || new Date().toISOString().slice(0, 10),
     priority: '0.8',
     changefreq: 'weekly',
@@ -80,18 +80,19 @@ Sitemap: ${baseUrl}/sitemap.xml
 fs.writeFileSync(path.join(publicDir, 'robots.txt'), robots, 'utf8');
 console.log('Generated public/robots.txt');
 
-// ----- llms.txt (GEO / LLM 发现) -----
+// ----- llms.txt (GEO / LLM ����) -----
 const llmsLines = [
   `# ${siteName}`,
   '',
   `> ${siteDescription}`,
   '',
-  '## 博客',
-  ...posts.map((p) => `- [${p.title}](${baseUrl}/blog/${p.slug}): ${p.title}`),
+  '## ����',
+  ...posts.map((p) => `- [${p.title}](${baseUrl}/blog/${encodeURIComponent(p.slug)}/): ${p.title}`),
   '',
   '## Optional',
-  `- [首页](${baseUrl}): 博客列表`,
+  `- [��ҳ](${baseUrl}): �����б�`,
 ];
 const llmsTxt = llmsLines.join('\n');
 fs.writeFileSync(path.join(publicDir, 'llms.txt'), llmsTxt, 'utf8');
 console.log('Generated public/llms.txt');
+
